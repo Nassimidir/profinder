@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../services/professional_service.dart';
 import 'professional_details_screen.dart';
+import 'filters_screen.dart';
 
 class ProfessionalsScreen extends StatefulWidget {
   final String? category;
@@ -14,6 +15,21 @@ class ProfessionalsScreen extends StatefulWidget {
 
 class _ProfessionalsScreenState extends State<ProfessionalsScreen> {
   String searchQuery = '';
+
+  ProfessionalFilters filters = const ProfessionalFilters();
+
+  Future<void> openFilters() async {
+    final result = await Navigator.push<ProfessionalFilters>(
+      context,
+      MaterialPageRoute(builder: (context) => FiltersScreen(filters: filters)),
+    );
+
+    if (result != null && mounted) {
+      setState(() {
+        filters = result;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +48,16 @@ class _ProfessionalsScreenState extends State<ProfessionalsScreen> {
     }).toList();
 
     return Scaffold(
-      appBar: AppBar(title: Text(widget.category ?? 'Professionnels')),
+      appBar: AppBar(
+        title: Text(widget.category ?? 'Professionnels'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.filter_list),
+            tooltip: 'Filtres',
+            onPressed: openFilters,
+          ),
+        ],
+      ),
       body: Column(
         children: [
           Padding(
