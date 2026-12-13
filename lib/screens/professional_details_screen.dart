@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/professional.dart';
+import 'reservation_screen.dart';
 
 class ProfessionalDetailsScreen extends StatelessWidget {
   final Professional professional;
@@ -81,6 +82,26 @@ class ProfessionalDetailsScreen extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Text(professional.description),
+            const SizedBox(height: 30),
+            FilledButton.icon(
+              onPressed: professional.available
+                  ? () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              ReservationScreen(professional: professional),
+                        ),
+                      );
+                    }
+                  : null,
+              icon: const Icon(Icons.calendar_month),
+              label: Text(
+                professional.available
+                    ? 'Réserver un service'
+                    : 'Professionnel indisponible',
+              ),
+            ),
           ],
         ),
       ),
