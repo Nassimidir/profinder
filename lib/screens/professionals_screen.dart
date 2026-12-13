@@ -1,0 +1,51 @@
+import 'package:flutter/material.dart';
+
+import '../services/professional_service.dart';
+
+class ProfessionalsScreen extends StatelessWidget {
+  const ProfessionalsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final professionals = ProfessionalService.professionals;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Professionnels')),
+      body: ListView.builder(
+        padding: const EdgeInsets.all(15),
+        itemCount: professionals.length,
+        itemBuilder: (context, index) {
+          final professional = professionals[index];
+
+          return Card(
+            margin: const EdgeInsets.only(bottom: 12),
+            child: ListTile(
+              contentPadding: const EdgeInsets.all(15),
+              leading: const CircleAvatar(child: Icon(Icons.person)),
+              title: Text(
+                professional.name,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(professional.category),
+                  Text(professional.location),
+                  Text('⭐ ${professional.rating}/5'),
+                  Text('${professional.price} CAD/h'),
+                  Text(
+                    professional.available ? 'Disponible' : 'Indisponible',
+                    style: TextStyle(
+                      color: professional.available ? Colors.green : Colors.red,
+                    ),
+                  ),
+                ],
+              ),
+              trailing: const Icon(Icons.arrow_forward_ios),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
