@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/professional_service.dart';
+import 'professional_details_screen.dart';
 
 class ProfessionalsScreen extends StatelessWidget {
   final String? category;
@@ -46,6 +47,15 @@ class ProfessionalsScreen extends StatelessWidget {
                 ],
               ),
               trailing: const Icon(Icons.arrow_forward_ios),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) =>
+                        ProfessionalDetailsScreen(professional: professional),
+                  ),
+                );
+              },
             ),
           );
         },
