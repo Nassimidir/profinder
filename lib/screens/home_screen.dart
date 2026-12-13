@@ -20,6 +20,25 @@ class HomeScreen extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             const Text('Trouvez un professionnel près de chez vous.'),
+            const SizedBox(height: 20),
+            TextField(
+              readOnly: true,
+              decoration: InputDecoration(
+                hintText: 'Rechercher un professionnel...',
+                prefixIcon: const Icon(Icons.search),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(15),
+                ),
+              ),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const ProfessionalsScreen(),
+                  ),
+                );
+              },
+            ),
             const SizedBox(height: 25),
             const Text(
               'Catégories de services',
