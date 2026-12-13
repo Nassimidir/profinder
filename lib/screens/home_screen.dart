@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'professionals_screen.dart';
+
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -30,7 +32,6 @@ class HomeScreen extends StatelessWidget {
                 mainAxisExtent: 120,
                 crossAxisSpacing: 12,
                 mainAxisSpacing: 12,
-
                 children: const [
                   CategoryCard('Plomberie', Icons.plumbing),
                   CategoryCard('Électricité', Icons.electrical_services),
@@ -57,16 +58,27 @@ class CategoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, size: 35, color: Theme.of(context).colorScheme.primary),
-          const SizedBox(height: 10),
-          Text(
-            name,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-          ),
-        ],
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => ProfessionalsScreen(category: name),
+            ),
+          );
+        },
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 35, color: Theme.of(context).colorScheme.primary),
+            const SizedBox(height: 10),
+            Text(
+              name,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+          ],
+        ),
       ),
     );
   }

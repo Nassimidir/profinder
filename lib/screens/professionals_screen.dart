@@ -3,14 +3,18 @@ import 'package:flutter/material.dart';
 import '../services/professional_service.dart';
 
 class ProfessionalsScreen extends StatelessWidget {
-  const ProfessionalsScreen({super.key});
+  final String? category;
+
+  const ProfessionalsScreen({super.key, this.category});
 
   @override
   Widget build(BuildContext context) {
-    final professionals = ProfessionalService.professionals;
+    final professionals = ProfessionalService.professionals
+        .where((p) => category == null || p.category == category)
+        .toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Professionnels')),
+      appBar: AppBar(title: Text(category ?? 'Professionnels')),
       body: ListView.builder(
         padding: const EdgeInsets.all(15),
         itemCount: professionals.length,
