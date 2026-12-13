@@ -31,6 +31,12 @@ class _ProfessionalsScreenState extends State<ProfessionalsScreen> {
     }
   }
 
+  void resetFilters() {
+    setState(() {
+      filters = const ProfessionalFilters();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final professionals = ProfessionalService.professionals.where((p) {
@@ -44,13 +50,28 @@ class _ProfessionalsScreenState extends State<ProfessionalsScreen> {
           p.category.toLowerCase().contains(query) ||
           p.location.toLowerCase().contains(query);
 
-      return matchesCategory && matchesSearch;
+      final matchesPrice = p.price <= filters.maxPrice;
+
+      final matchesRating = p.rating >= filters.minRating;
+
+      final matchesAvailability = !filters.availableOnly || p.available;
+
+      return matchesCategory &&
+          matchesSearch &&
+          matchesPrice &&
+          matchesRating &&
+          matchesAvailability;
     }).toList();
 
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.category ?? 'Professionnels'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            tooltip: 'Réinitialiser les filtres',
+            onPressed: resetFilters,
+          ),
           IconButton(
             icon: const Icon(Icons.filter_list),
             tooltip: 'Filtres',
@@ -75,6 +96,13 @@ class _ProfessionalsScreenState extends State<ProfessionalsScreen> {
                   searchQuery = value;
                 });
               },
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(10),
+            child: Text(
+              '${professionals.length} professionnel(s) trouvé(s)',
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
           ),
           Expanded(
