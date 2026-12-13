@@ -6,12 +6,7 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('ProFinder'),
-        backgroundColor: Colors.blue.shade800,
-        foregroundColor: Colors.white,
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: const Text('ProFinder')),
       body: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -65,7 +60,7 @@ class CategoryCard extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: 35, color: Colors.blue.shade800),
+          Icon(icon, size: 35, color: Theme.of(context).colorScheme.primary),
           const SizedBox(height: 10),
           Text(
             name,
