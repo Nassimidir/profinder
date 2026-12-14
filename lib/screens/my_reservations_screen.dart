@@ -14,6 +14,7 @@ class MyReservationsScreen extends StatefulWidget {
 class _MyReservationsScreenState extends State<MyReservationsScreen> {
   late Future<List<Reservation>> reservationsFuture;
   bool isDeleting = false;
+  String reservationQuery = '';
 
   @override
   void initState() {
@@ -47,9 +48,7 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Supprimer la réservation'),
-        content: const Text(
-          'Voulez-vous vraiment supprimer cette réservation ?',
-        ),
+        content: const Text('Confirmez-vous la suppression ?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -66,9 +65,7 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
 
     if (confirmed != true || !mounted) return;
 
-    setState(() {
-      isDeleting = true;
-    });
+    setState(() => isDeleting = true);
 
     try {
       await ReservationService.deleteReservation(reservation.id);
@@ -79,8 +76,8 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
+          content: Text('Réservation supprimée avec succès'),
           backgroundColor: Colors.green,
-          content: Text('Réservation supprimée avec succès !'),
         ),
       );
     } catch (e) {
@@ -88,15 +85,13 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
+          content: Text('Erreur de suppression'),
           backgroundColor: Colors.red,
-          content: Text('Erreur lors de la suppression.'),
         ),
       );
     } finally {
       if (mounted) {
-        setState(() {
-          isDeleting = false;
-        });
+        setState(() => isDeleting = false);
       }
     }
   }
@@ -104,7 +99,27 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Mes réservations')),
+      appBar: AppBar(
+        title: const Text('Mes réservations'),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(75),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: TextField(
+              decoration: const InputDecoration(
+                hintText: 'Rechercher une réservation',
+                prefixIcon: Icon(Icons.search),
+                border: OutlineInputBorder(),
+              ),
+              onChanged: (value) {
+                setState(() {
+                  reservationQuery = value.toLowerCase().trim();
+                });
+              },
+            ),
+          ),
+        ),
+      ),
       body: FutureBuilder<List<Reservation>>(
         future: reservationsFuture,
         builder: (context, snapshot) {
@@ -116,16 +131,27 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
             return const Center(child: Text('Erreur de chargement'));
           }
 
-          final reservations = snapshot.data ?? [];
+          final reservations = (snapshot.data ?? <Reservation>[]).where((r) {
+            return r.professionalName.toLowerCase().contains(
+                  reservationQuery,
+                ) ||
+                r.category.toLowerCase().contains(reservationQuery) ||
+                r.clientName.toLowerCase().contains(reservationQuery) ||
+                r.address.toLowerCase().contains(reservationQuery);
+          }).toList();
 
           if (reservations.isEmpty) {
-            return const Center(
+            return Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.calendar_today, size: 70, color: Colors.grey),
-                  SizedBox(height: 15),
-                  Text('Aucune réservation', style: TextStyle(fontSize: 20)),
+                  const Icon(Icons.search, size: 70, color: Colors.grey),
+                  const SizedBox(height: 15),
+                  Text(
+                    reservationQuery.isEmpty
+                        ? 'Aucune réservation'
+                        : 'Aucun résultat trouvé',
+                  ),
                 ],
               ),
             );
@@ -135,7 +161,7 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
             padding: const EdgeInsets.all(15),
             itemCount: reservations.length,
             itemBuilder: (context, index) {
-              final reservation = reservations[index];
+              final r = reservations[index];
 
               return Card(
                 margin: const EdgeInsets.only(bottom: 15),
@@ -148,7 +174,7 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
                         children: [
                           Expanded(
                             child: Text(
-                              reservation.professionalName,
+                              r.professionalName,
                               style: const TextStyle(
                                 fontSize: 20,
                                 fontWeight: FontWeight.bold,
@@ -160,34 +186,34 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
                             icon: const Icon(Icons.edit, color: Colors.blue),
                             onPressed: isDeleting
                                 ? null
-                                : () => editReservation(reservation),
+                                : () => editReservation(r),
                           ),
                           IconButton(
                             tooltip: 'Supprimer',
                             icon: const Icon(Icons.delete, color: Colors.red),
                             onPressed: isDeleting
                                 ? null
-                                : () => deleteReservation(reservation),
+                                : () => deleteReservation(r),
                           ),
                         ],
                       ),
-                      Text(reservation.category),
+                      Text(r.category),
                       const Divider(),
-                      Text('Client : ${reservation.clientName}'),
-                      Text('Téléphone : ${reservation.phone}'),
-                      Text('Adresse : ${reservation.address}'),
+                      Text('Client : ${r.clientName}'),
+                      Text('Téléphone : ${r.phone}'),
+                      Text('Adresse : ${r.address}'),
                       Text(
-                        'Date : ${reservation.date.day}/${reservation.date.month}/${reservation.date.year}',
+                        'Date : ${r.date.day}/${r.date.month}/${r.date.year}',
                       ),
-                      Text('Heure : ${reservation.time}'),
-                      Text('Description : ${reservation.description}'),
+                      Text('Heure : ${r.time}'),
+                      Text('Description : ${r.description}'),
                       const SizedBox(height: 10),
                       Chip(
                         avatar: const Icon(
                           Icons.schedule,
                           color: Colors.orange,
                         ),
-                        label: Text(reservation.status),
+                        label: Text(r.status),
                       ),
                     ],
                   ),
