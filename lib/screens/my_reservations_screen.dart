@@ -12,11 +12,75 @@ class MyReservationsScreen extends StatefulWidget {
 
 class _MyReservationsScreenState extends State<MyReservationsScreen> {
   late Future<List<Reservation>> reservationsFuture;
+  bool isDeleting = false;
 
   @override
   void initState() {
     super.initState();
     reservationsFuture = ReservationService.getReservations();
+  }
+
+  Future<void> deleteReservation(Reservation reservation) async {
+    if (isDeleting) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Supprimer la réservation'),
+        content: const Text(
+          'Voulez-vous vraiment supprimer cette réservation ?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Supprimer'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    setState(() {
+      isDeleting = true;
+    });
+
+    try {
+      await ReservationService.deleteReservation(reservation.id);
+
+      if (!mounted) return;
+
+      setState(() {
+        reservationsFuture = ReservationService.getReservations();
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          backgroundColor: Colors.green,
+          content: Text('Réservation supprimée avec succès !'),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          backgroundColor: Colors.red,
+          content: Text('Erreur lors de la suppression.'),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isDeleting = false;
+        });
+      }
+    }
   }
 
   @override
@@ -62,12 +126,25 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        reservation.professionalName,
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              reservation.professionalName,
+                              style: const TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Supprimer',
+                            icon: const Icon(Icons.delete, color: Colors.red),
+                            onPressed: isDeleting
+                                ? null
+                                : () => deleteReservation(reservation),
+                          ),
+                        ],
                       ),
                       Text(reservation.category),
                       const Divider(),
