@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'professionals_screen.dart';
+import 'my_reservations_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -38,6 +39,22 @@ class HomeScreen extends StatelessWidget {
                   ),
                 );
               },
+            ),
+            const SizedBox(height: 15),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                icon: const Icon(Icons.calendar_month),
+                label: const Text('Mes réservations'),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const MyReservationsScreen(),
+                    ),
+                  );
+                },
+              ),
             ),
             const SizedBox(height: 25),
             const Text(
