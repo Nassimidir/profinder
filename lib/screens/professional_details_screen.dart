@@ -1,27 +1,115 @@
 import 'package:flutter/material.dart';
 
 import '../models/professional.dart';
+import '../services/favorite_service.dart';
 import 'reservation_screen.dart';
 
-class ProfessionalDetailsScreen extends StatelessWidget {
+class ProfessionalDetailsScreen extends StatefulWidget {
   final Professional professional;
 
   const ProfessionalDetailsScreen({super.key, required this.professional});
 
   @override
+  State<ProfessionalDetailsScreen> createState() =>
+      _ProfessionalDetailsScreenState();
+}
+
+class _ProfessionalDetailsScreenState extends State<ProfessionalDetailsScreen> {
+  bool isFavorite = false;
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    loadFavorite();
+  }
+
+  Future<void> loadFavorite() async {
+    try {
+      final favorite = await FavoriteService.isFavorite(widget.professional.id);
+
+      if (!mounted) return;
+
+      setState(() {
+        isFavorite = favorite;
+        isLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        isLoading = false;
+      });
+    }
+  }
+
+  Future<void> toggleFavorite() async {
+    if (isLoading) return;
+
+    setState(() {
+      isLoading = true;
+    });
+
+    try {
+      await FavoriteService.toggleFavorite(widget.professional.id);
+
+      final favorite = await FavoriteService.isFavorite(widget.professional.id);
+
+      if (!mounted) return;
+
+      setState(() {
+        isFavorite = favorite;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isFavorite
+                ? 'Professionnel ajouté aux favoris'
+                : 'Professionnel retiré des favoris',
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Erreur de sauvegarde des favoris')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final professional = widget.professional;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Profil professionnel')),
+      appBar: AppBar(
+        title: const Text('Profil professionnel'),
+        actions: [
+          IconButton(
+            tooltip: isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris',
+            onPressed: isLoading ? null : toggleFavorite,
+            icon: Icon(
+              isFavorite ? Icons.favorite : Icons.favorite_border,
+              color: Colors.red,
+              size: 30,
+            ),
+          ),
+        ],
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            CircleAvatar(
-              radius: 50,
-              backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-              child: const Icon(Icons.person, size: 60),
-            ),
+            const CircleAvatar(radius: 55, child: Icon(Icons.person, size: 65)),
             const SizedBox(height: 20),
             Text(
               professional.name,
@@ -33,6 +121,19 @@ class ProfessionalDetailsScreen extends StatelessWidget {
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 18),
             ),
+            const SizedBox(height: 15),
+            Center(
+              child: Chip(
+                avatar: Icon(
+                  Icons.circle,
+                  size: 14,
+                  color: professional.available ? Colors.green : Colors.red,
+                ),
+                label: Text(
+                  professional.available ? 'Disponible' : 'Indisponible',
+                ),
+              ),
+            ),
             const SizedBox(height: 20),
             Card(
               child: Column(
@@ -40,7 +141,12 @@ class ProfessionalDetailsScreen extends StatelessWidget {
                   ListTile(
                     leading: const Icon(Icons.star, color: Colors.orange),
                     title: const Text('Évaluation'),
-                    subtitle: Text('${professional.rating}/5'),
+                    trailing: Text('${professional.rating}/5'),
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.attach_money),
+                    title: const Text('Tarif horaire'),
+                    trailing: Text('${professional.price} CAD/h'),
                   ),
                   ListTile(
                     leading: const Icon(Icons.location_on),
@@ -50,27 +156,12 @@ class ProfessionalDetailsScreen extends StatelessWidget {
                   ListTile(
                     leading: const Icon(Icons.work),
                     title: const Text('Expérience'),
-                    subtitle: Text('${professional.experience} ans'),
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.attach_money),
-                    title: const Text('Tarif horaire'),
-                    subtitle: Text('${professional.price} CAD/h'),
+                    trailing: Text('${professional.experience} ans'),
                   ),
                   ListTile(
                     leading: const Icon(Icons.phone),
                     title: const Text('Téléphone'),
                     subtitle: Text(professional.phone),
-                  ),
-                  ListTile(
-                    leading: Icon(
-                      Icons.check_circle,
-                      color: professional.available ? Colors.green : Colors.red,
-                    ),
-                    title: const Text('Disponibilité'),
-                    subtitle: Text(
-                      professional.available ? 'Disponible' : 'Indisponible',
-                    ),
                   ),
                 ],
               ),
@@ -81,9 +172,14 @@ class ProfessionalDetailsScreen extends StatelessWidget {
               style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
-            Text(professional.description),
-            const SizedBox(height: 30),
+            Text(
+              professional.description,
+              style: const TextStyle(fontSize: 16),
+            ),
+            const SizedBox(height: 25),
             FilledButton.icon(
+              icon: const Icon(Icons.calendar_month),
+              label: const Text('Réserver un service'),
               onPressed: professional.available
                   ? () {
                       Navigator.push(
@@ -95,12 +191,6 @@ class ProfessionalDetailsScreen extends StatelessWidget {
                       );
                     }
                   : null,
-              icon: const Icon(Icons.calendar_month),
-              label: Text(
-                professional.available
-                    ? 'Réserver un service'
-                    : 'Professionnel indisponible',
-              ),
             ),
           ],
         ),
