@@ -97,7 +97,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   title: const Text('Mode sombre'),
                   subtitle: const Text('Modifier l’apparence'),
                   value: mode == ThemeMode.dark,
-                  onChanged: ThemeService.setDarkMode,
+                  onChanged: (value) async {
+                    try {
+                      await ThemeService.setDarkMode(value);
+                    } catch (e) {
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Erreur de sauvegarde du theme'),
+                        ),
+                      );
+                    }
+                  },
                 );
               },
             ),
