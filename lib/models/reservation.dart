@@ -24,4 +24,36 @@ class Reservation {
     required this.time,
     this.status = 'En attente',
   });
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'professionalId': professionalId,
+      'professionalName': professionalName,
+      'category': category,
+      'clientName': clientName,
+      'phone': phone,
+      'address': address,
+      'description': description,
+      'date': date.toIso8601String(),
+      'time': time,
+      'status': status,
+    };
+  }
+
+  factory Reservation.fromJson(Map<String, dynamic> json) {
+    return Reservation(
+      id: json['id'],
+      professionalId: json['professionalId'],
+      professionalName: json['professionalName'],
+      category: json['category'],
+      clientName: json['clientName'],
+      phone: json['phone'],
+      address: json['address'],
+      description: json['description'],
+      date: DateTime.parse(json['date']),
+      time: json['time'],
+      status: json['status'],
+    );
+  }
 }

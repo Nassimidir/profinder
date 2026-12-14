@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../models/professional.dart';
+import '../models/reservation.dart';
+import '../services/reservation_service.dart';
 
 class ReservationScreen extends StatefulWidget {
   final Professional professional;
@@ -21,6 +23,7 @@ class _ReservationScreenState extends State<ReservationScreen> {
 
   DateTime? selectedDate;
   TimeOfDay? selectedTime;
+  bool isSaving = false;
 
   Future<void> selectDate() async {
     final today = DateUtils.dateOnly(DateTime.now());
@@ -52,7 +55,9 @@ class _ReservationScreenState extends State<ReservationScreen> {
     }
   }
 
-  void confirmReservation() {
+  Future<void> confirmReservation() async {
+    if (isSaving) return;
+
     if (!formKey.currentState!.validate()) {
       return;
     }
@@ -83,12 +88,53 @@ class _ReservationScreenState extends State<ReservationScreen> {
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        backgroundColor: Colors.green,
-        content: Text('Informations validées avec succès !'),
-      ),
+    final reservation = Reservation(
+      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      professionalId: widget.professional.id,
+      professionalName: widget.professional.name,
+      category: widget.professional.category,
+      clientName: nameController.text.trim(),
+      phone: phoneController.text.trim(),
+      address: addressController.text.trim(),
+      description: descriptionController.text.trim(),
+      date: appointment,
+      time: selectedTime!.format(context),
+      status: 'En attente',
     );
+
+    setState(() {
+      isSaving = true;
+    });
+
+    try {
+      await ReservationService.addReservation(reservation);
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          backgroundColor: Colors.green,
+          content: Text('Réservation enregistrée avec succès !'),
+        ),
+      );
+
+      Navigator.pop(context);
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          backgroundColor: Colors.red,
+          content: Text('Erreur lors de la sauvegarde.'),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isSaving = false;
+        });
+      }
+    }
   }
 
   @override
@@ -193,7 +239,7 @@ class _ReservationScreenState extends State<ReservationScreen> {
               ),
               const SizedBox(height: 25),
               OutlinedButton.icon(
-                onPressed: selectDate,
+                onPressed: isSaving ? null : selectDate,
                 icon: const Icon(Icons.calendar_month),
                 label: Text(
                   selectedDate == null
@@ -203,7 +249,7 @@ class _ReservationScreenState extends State<ReservationScreen> {
               ),
               const SizedBox(height: 10),
               OutlinedButton.icon(
-                onPressed: selectTime,
+                onPressed: isSaving ? null : selectTime,
                 icon: const Icon(Icons.access_time),
                 label: Text(
                   selectedTime == null
@@ -213,9 +259,11 @@ class _ReservationScreenState extends State<ReservationScreen> {
               ),
               const SizedBox(height: 25),
               FilledButton.icon(
-                onPressed: confirmReservation,
+                onPressed: isSaving ? null : confirmReservation,
                 icon: const Icon(Icons.check),
-                label: const Text('Confirmer la réservation'),
+                label: Text(
+                  isSaving ? 'Enregistrement...' : 'Confirmer la réservation',
+                ),
               ),
             ],
           ),
