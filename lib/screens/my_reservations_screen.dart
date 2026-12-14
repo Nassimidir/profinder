@@ -1,3 +1,4 @@
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
 
 import '../models/reservation.dart';
@@ -21,7 +22,19 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
   @override
   void initState() {
     super.initState();
-    reservationsFuture = ReservationService.getReservations();
+    reservationsFuture = loadInitialReservations();
+  }
+
+  Future<List<Reservation>> loadInitialReservations() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    if (mounted) {
+      setState(() {
+        ascendingDate = prefs.getBool('ascending_date') ?? true;
+      });
+    }
+
+    return ReservationService.getReservations();
   }
 
   void refreshReservations() {

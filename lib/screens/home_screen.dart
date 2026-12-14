@@ -1,4 +1,6 @@
-﻿import 'dashboard_screen.dart';
+import 'settings_screen.dart';
+import 'dashboard_screen.dart';
+
 import 'package:flutter/material.dart';
 
 import 'professionals_screen.dart';
@@ -82,6 +84,19 @@ class HomeScreen extends StatelessWidget {
                 );
               },
             ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.settings),
+              label: const Text('Paramètres'),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const SettingsScreen(),
+                  ),
+                );
+              },
+            ),
             const SizedBox(height: 30),
             const Text(
               'Catégories de services',
@@ -145,4 +160,3 @@ class CategoryCard extends StatelessWidget {
     );
   }
 }
-
