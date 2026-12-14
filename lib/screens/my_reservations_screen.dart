@@ -16,6 +16,7 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
   bool isDeleting = false;
   String reservationQuery = '';
   bool ascendingDate = true;
+  String reservationStatusFilter = 'Toutes';
 
   @override
   void initState() {
@@ -156,6 +157,27 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
       appBar: AppBar(
         title: const Text('Mes réservations'),
         actions: [
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.filter_list),
+            tooltip: 'Filtrer par statut',
+            initialValue: reservationStatusFilter,
+            onSelected: (value) {
+              setState(() {
+                reservationStatusFilter = value;
+              });
+            },
+            itemBuilder: (context) => [
+              const PopupMenuItem(
+                value: 'Toutes',
+                child: Text('Toutes les réservations'),
+              ),
+              const PopupMenuItem(
+                value: 'En attente',
+                child: Text('En attente'),
+              ),
+              const PopupMenuItem(value: 'Annulée', child: Text('Annulées')),
+            ],
+          ),
           PopupMenuButton<bool>(
             icon: const Icon(Icons.sort),
             tooltip: 'Trier les réservations',
@@ -212,6 +234,12 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
                 r.address.toLowerCase().contains(reservationQuery);
           }).toList();
 
+          if (reservationStatusFilter != 'Toutes') {
+            reservations.removeWhere(
+              (r) => r.status != reservationStatusFilter,
+            );
+          }
+
           reservations.sort((a, b) {
             return ascendingDate
                 ? a.date.compareTo(b.date)
@@ -226,7 +254,8 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
                   const Icon(Icons.search, size: 70, color: Colors.grey),
                   const SizedBox(height: 15),
                   Text(
-                    reservationQuery.isEmpty
+                    reservationQuery.isEmpty &&
+                            reservationStatusFilter == 'Toutes'
                         ? 'Aucune réservation'
                         : 'Aucun résultat trouvé',
                   ),
