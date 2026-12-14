@@ -42,6 +42,59 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
     }
   }
 
+  Future<void> cancelReservation(Reservation reservation) async {
+    if (isDeleting || reservation.status == 'Annulée') return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Annuler la réservation'),
+        content: const Text('Voulez-vous annuler cette réservation ?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Retour'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Confirmer'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted || isDeleting) return;
+
+    setState(() => isDeleting = true);
+
+    try {
+      final updated = Reservation.fromJson({
+        ...reservation.toJson(),
+        'status': 'Annulée',
+      });
+
+      await ReservationService.updateReservation(updated);
+
+      if (!mounted) return;
+
+      refreshReservations();
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Réservation annulée avec succès')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Erreur lors de l’annulation')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => isDeleting = false);
+      }
+    }
+  }
+
   Future<void> deleteReservation(Reservation reservation) async {
     if (isDeleting) return;
 
@@ -209,7 +262,7 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
                           IconButton(
                             tooltip: 'Modifier',
                             icon: const Icon(Icons.edit, color: Colors.blue),
-                            onPressed: isDeleting
+                            onPressed: isDeleting || r.status == 'Annulée'
                                 ? null
                                 : () => editReservation(r),
                           ),
@@ -233,10 +286,20 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
                       Text('Heure : ${r.time}'),
                       Text('Description : ${r.description}'),
                       const SizedBox(height: 10),
+                      if (r.status != 'Annulée')
+                        OutlinedButton.icon(
+                          icon: const Icon(Icons.cancel_outlined),
+                          label: const Text('Annuler la réservation'),
+                          onPressed: isDeleting
+                              ? null
+                              : () => cancelReservation(r),
+                        ),
                       Chip(
-                        avatar: const Icon(
-                          Icons.schedule,
-                          color: Colors.orange,
+                        avatar: Icon(
+                          r.status == 'Annulée' ? Icons.cancel : Icons.schedule,
+                          color: r.status == 'Annulée'
+                              ? Colors.red
+                              : Colors.orange,
                         ),
                         label: Text(r.status),
                       ),
