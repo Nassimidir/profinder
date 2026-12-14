@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/reservation.dart';
 import '../services/reservation_service.dart';
+import 'edit_reservation_screen.dart';
 
 class MyReservationsScreen extends StatefulWidget {
   const MyReservationsScreen({super.key});
@@ -18,6 +19,25 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
   void initState() {
     super.initState();
     reservationsFuture = ReservationService.getReservations();
+  }
+
+  void refreshReservations() {
+    setState(() {
+      reservationsFuture = ReservationService.getReservations();
+    });
+  }
+
+  Future<void> editReservation(Reservation reservation) async {
+    final updated = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => EditReservationScreen(reservation: reservation),
+      ),
+    );
+
+    if (updated == true && mounted) {
+      refreshReservations();
+    }
   }
 
   Future<void> deleteReservation(Reservation reservation) async {
@@ -55,9 +75,7 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
 
       if (!mounted) return;
 
-      setState(() {
-        reservationsFuture = ReservationService.getReservations();
-      });
+      refreshReservations();
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -136,6 +154,13 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
+                          ),
+                          IconButton(
+                            tooltip: 'Modifier',
+                            icon: const Icon(Icons.edit, color: Colors.blue),
+                            onPressed: isDeleting
+                                ? null
+                                : () => editReservation(reservation),
                           ),
                           IconButton(
                             tooltip: 'Supprimer',

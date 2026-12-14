@@ -43,4 +43,17 @@ class ReservationService {
     reservations.removeWhere((r) => r.id == id);
     await saveReservations(reservations);
   }
+
+  static Future<void> updateReservation(Reservation reservation) async {
+    final reservations = await getReservations();
+
+    final index = reservations.indexWhere((r) => r.id == reservation.id);
+
+    if (index == -1) {
+      throw Exception('Réservation introuvable');
+    }
+
+    reservations[index] = reservation;
+    await saveReservations(reservations);
+  }
 }
