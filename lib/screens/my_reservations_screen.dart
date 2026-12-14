@@ -15,6 +15,7 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
   late Future<List<Reservation>> reservationsFuture;
   bool isDeleting = false;
   String reservationQuery = '';
+  bool ascendingDate = true;
 
   @override
   void initState() {
@@ -101,6 +102,24 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Mes réservations'),
+        actions: [
+          PopupMenuButton<bool>(
+            icon: const Icon(Icons.sort),
+            tooltip: 'Trier les réservations',
+            onSelected: (value) {
+              setState(() {
+                ascendingDate = value;
+              });
+            },
+            itemBuilder: (context) => [
+              const PopupMenuItem(value: true, child: Text('Date croissante')),
+              const PopupMenuItem(
+                value: false,
+                child: Text('Date décroissante'),
+              ),
+            ],
+          ),
+        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(75),
           child: Padding(
@@ -139,6 +158,12 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
                 r.clientName.toLowerCase().contains(reservationQuery) ||
                 r.address.toLowerCase().contains(reservationQuery);
           }).toList();
+
+          reservations.sort((a, b) {
+            return ascendingDate
+                ? a.date.compareTo(b.date)
+                : b.date.compareTo(a.date);
+          });
 
           if (reservations.isEmpty) {
             return Center(
