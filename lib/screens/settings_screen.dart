@@ -1,3 +1,5 @@
+import '../services/theme_service.dart';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -83,6 +85,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
               subtitle: const Text('Ordre de tri par défaut des réservations'),
               value: ascendingDate,
               onChanged: isLoading ? null : saveSettings,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Card(
+            child: ValueListenableBuilder<ThemeMode>(
+              valueListenable: ThemeService.mode,
+              builder: (context, mode, child) {
+                return SwitchListTile(
+                  secondary: const Icon(Icons.dark_mode),
+                  title: const Text('Mode sombre'),
+                  subtitle: const Text('Modifier l’apparence'),
+                  value: mode == ThemeMode.dark,
+                  onChanged: ThemeService.setDarkMode,
+                );
+              },
             ),
           ),
           const SizedBox(height: 25),
